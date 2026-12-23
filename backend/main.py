@@ -55,7 +55,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="AgroFind API",
-    description="Backend API for AgroFind biodiversity discovery (CLIP, librosa, DBSCAN, Gemini 2.5 Flash).",
+    description="Lightweight backend API for AgroFind biodiversity discovery (Gemini API, SQLite, pure-Python DBSCAN).",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -130,7 +130,7 @@ async def predict_image(
     location_name: Optional[str] = Form(default="Nilgiri Biosphere"),
     elevation_m: Optional[int] = Form(default=2040),
 ) -> Dict[str, Any]:
-    """Run pretrained CLIP + cosine similarity against known species embeddings."""
+    """Analyze image via Google Gemini Vision API (no local PyTorch/CLIP required)."""
     ext = Path(file.filename or "specimen.jpg").suffix.lower()
     if ext not in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}:
         ext = ".jpg"
@@ -144,6 +144,8 @@ async def predict_image(
 
     try:
         prediction, embedding = clip_service.predict(saved_path)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         logger.exception("Image prediction failed")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
@@ -210,7 +212,7 @@ async def predict_audio(
     location_name: Optional[str] = Form(default="Nilgiri Biosphere"),
     elevation_m: Optional[int] = Form(default=2040),
 ) -> Dict[str, Any]:
-    """Generate Mel-spectrogram PNG via librosa, run RMS/bandpass noise check, and predict."""
+    """Analyze audio via Gemini API + stdlib WAV metrics and save a spectrogram preview PNG."""
     ext = Path(file.filename or "recording.wav").suffix.lower()
     if ext not in {".wav", ".mp3", ".ogg", ".flac", ".m4a"}:
         ext = ".wav"
@@ -224,6 +226,8 @@ async def predict_audio(
 
     try:
         prediction, embedding = analyze_audio(saved_path, output_stem=f"aud_{unique_id}")
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         logger.exception("Audio analysis failed")
         raise HTTPException(status_code=500, detail=f"Audio processing error: {exc}") from exc
@@ -290,7 +294,7 @@ def get_clusters(
     eps: float = Query(default=0.35, gt=0.0, le=2.0),
     min_samples: int = Query(default=2, ge=1, le=20),
 ) -> Dict[str, Any]:
-    """Run scikit-learn DBSCAN on stored unknown embeddings in SQLite."""
+    """Run lightweight cosine DBSCAN on stored unknown embeddings in SQLite."""
     try:
         return run_dbscan_clusters(eps=eps, min_samples=min_samples)
     except Exception as exc:

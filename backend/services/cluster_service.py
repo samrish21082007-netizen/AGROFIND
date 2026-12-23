@@ -1,14 +1,12 @@
-"""DBSCAN clustering service for stored unknown species embeddings."""
+"""Pure-Python cosine DBSCAN clustering service (no numpy/scikit-learn required)."""
 
 from __future__ import annotations
 
 import json
 import logging
+import math
 from collections import Counter, defaultdict
 from typing import Any, Dict, List
-
-import numpy as np
-from sklearn.cluster import DBSCAN
 
 from database import get_connection, row_to_dict
 
@@ -22,16 +20,60 @@ CLUSTER_COLORS = [
 ]
 
 
-def _normalize_dim(vectors: List[List[float]]) -> np.ndarray:
-    """Pad vectors to common max length and L2-normalize each row for cosine DBSCAN."""
+def _normalize_vectors(vectors: List[List[float]]) -> List[List[float]]:
+    """Pad vectors to common max length and L2-normalize each row for cosine distance."""
     max_len = max(len(v) for v in vectors)
-    mat = np.zeros((len(vectors), max_len), dtype=np.float32)
-    for idx, v in enumerate(vectors):
-        arr = np.array(v, dtype=np.float32)
-        mat[idx, : arr.shape[0]] = arr
-    norms = np.linalg.norm(mat, axis=1, keepdims=True)
-    norms = np.where(norms == 0, 1.0, norms)
-    return mat / norms
+    normed: List[List[float]] = []
+    for v in vectors:
+        row = [float(x) for x in v] + [0.0] * (max_len - len(v))
+        norm = math.sqrt(sum(x * x for x in row)) or 1.0
+        normed.append([x / norm for x in row])
+    return normed
+
+
+def _cosine_distance(a: List[float], b: List[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b))
+    # Inputs are already L2-normalized
+    return max(0.0, 1.0 - dot)
+
+
+def _dbscan_cosine(vectors: List[List[float]], eps: float = 0.35, min_samples: int = 2) -> List[int]:
+    """Standard pure-Python DBSCAN with cosine distance (returns -1 for noise)."""
+    n = len(vectors)
+    labels = [-2] * n  # -2 = unvisited, -1 = noise, >=0 = cluster index
+    cluster_idx = 0
+
+    def region_query(idx: int) -> List[int]:
+        ref = vectors[idx]
+        return [j for j in range(n) if _cosine_distance(ref, vectors[j]) <= eps]
+
+    for i in range(n):
+        if labels[i] != -2:
+            continue
+        neighbors = region_query(i)
+        if len(neighbors) < min_samples:
+            labels[i] = -1
+            continue
+
+        labels[i] = cluster_idx
+        queue = list(neighbors)
+        qi = 0
+        while qi < len(queue):
+            nb = queue[qi]
+            qi += 1
+            if labels[nb] == -1:
+                labels[nb] = cluster_idx
+            if labels[nb] != -2:
+                continue
+            labels[nb] = cluster_idx
+            nb_neighbors = region_query(nb)
+            if len(nb_neighbors) >= min_samples:
+                for cand in nb_neighbors:
+                    if cand not in queue:
+                        queue.append(cand)
+        cluster_idx += 1
+
+    return labels
 
 
 def _priority_for_count(count: int) -> str:
@@ -51,7 +93,7 @@ def _badge_tone_for_priority(priority: str) -> str:
 
 
 def run_dbscan_clusters(eps: float = 0.35, min_samples: int = 2) -> Dict[str, Any]:
-    """Load unknown embeddings from SQLite, run DBSCAN, persist cluster IDs, return summary."""
+    """Load unknown embeddings from SQLite, run pure-Python cosine DBSCAN, persist cluster IDs."""
     conn = get_connection()
     rows = conn.execute(
         "SELECT * FROM scans WHERE is_unknown = 1 AND embedding_json IS NOT NULL ORDER BY id ASC"
@@ -64,7 +106,7 @@ def run_dbscan_clusters(eps: float = 0.35, min_samples: int = 2) -> Dict[str, An
             "outliers": [],
             "total_clusters": 0,
             "total_sightings": 0,
-            "algorithm": "DBSCAN (scikit-learn)",
+            "algorithm": "DBSCAN (lightweight pure-Python)",
             "params": {"eps": eps, "min_samples": min_samples, "metric": "cosine"},
         }
 
@@ -88,20 +130,18 @@ def run_dbscan_clusters(eps: float = 0.35, min_samples: int = 2) -> Dict[str, An
             "outliers": [],
             "total_clusters": 0,
             "total_sightings": 0,
-            "algorithm": "DBSCAN (scikit-learn)",
+            "algorithm": "DBSCAN (lightweight pure-Python)",
             "params": {"eps": eps, "min_samples": min_samples, "metric": "cosine"},
         }
 
-    X = _normalize_dim(vectors)
-    clustering = DBSCAN(eps=eps, min_samples=min_samples, metric="cosine")
-    labels = clustering.fit_predict(X)
+    X = _normalize_vectors(vectors)
+    labels = _dbscan_cosine(X, eps=eps, min_samples=min_samples)
 
-    # Remap labels 0..K-1 to 1..K for clean human-friendly "Cluster #1", etc.
     grouped: Dict[int, List[Dict[str, Any]]] = defaultdict(list)
     outliers: List[Dict[str, Any]] = []
 
     cur = conn.cursor()
-    for scan, raw_label in zip(scans, labels.tolist()):
+    for scan, raw_label in zip(scans, labels):
         if raw_label == -1:
             scan["cluster_id"] = None
             outliers.append(scan)
@@ -124,10 +164,7 @@ def run_dbscan_clusters(eps: float = 0.35, min_samples: int = 2) -> Dict[str, An
         centroid_lon = round(sum(lons) / len(lons), 5) if lons else 76.6950
 
         mod_counts = Counter(m.get("modality", "Image") for m in members)
-        if len(mod_counts) > 1:
-            modality_label = "hybrid"
-        else:
-            modality_label = next(iter(mod_counts.keys()), "Image").lower()
+        modality_label = "hybrid" if len(mod_counts) > 1 else next(iter(mod_counts.keys()), "Image").lower()
 
         locations = Counter(m.get("location_name") or "Nilgiri Reserve" for m in members)
         primary_location = locations.most_common(1)[0][0]
@@ -135,15 +172,12 @@ def run_dbscan_clusters(eps: float = 0.35, min_samples: int = 2) -> Dict[str, An
         priority = _priority_for_count(count)
         color_token, hex_color = CLUSTER_COLORS[idx % len(CLUSTER_COLORS)]
 
-        avg_conf = round(
-            sum(float(m.get("confidence", 0.0)) for m in members) / max(1, count), 3
-        )
+        avg_conf = round(sum(float(m.get("confidence", 0.0)) for m in members) / max(1, count), 3)
         lead = members[0]
         summary = lead.get("explanation") or (
             f"Grouped {count} unclassified {modality_label} sightings near {primary_location}."
         )
 
-        # Keep concise points list for map pin rendering
         points = [
             {
                 "id": m["id"],
@@ -182,7 +216,6 @@ def run_dbscan_clusters(eps: float = 0.35, min_samples: int = 2) -> Dict[str, An
             }
         )
 
-    # Sort by priority count descending
     clusters_out.sort(key=lambda c: (-c["count"], c["cluster_id"]))
 
     return {
@@ -191,6 +224,6 @@ def run_dbscan_clusters(eps: float = 0.35, min_samples: int = 2) -> Dict[str, An
         "total_clusters": len(clusters_out),
         "total_sightings": sum(c["count"] for c in clusters_out),
         "total_unknown_records": len(scans),
-        "algorithm": "DBSCAN (scikit-learn)",
+        "algorithm": "DBSCAN (lightweight pure-Python)",
         "params": {"eps": eps, "min_samples": min_samples, "metric": "cosine"},
     }

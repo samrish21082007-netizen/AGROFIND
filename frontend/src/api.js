@@ -1,4 +1,18 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+const DEFAULT_HEADERS = {
+  'ngrok-skip-browser-warning': 'true',
+};
+
+function apiFetch(url, options = {}) {
+  return fetch(url, {
+    ...options,
+    headers: {
+      ...DEFAULT_HEADERS,
+      ...(options.headers || {}),
+    },
+  });
+}
 
 export function resolveAssetUrl(url) {
   if (!url) return '';
@@ -35,7 +49,7 @@ export async function predictImage({ file, latitude, longitude, locationName, el
   if (locationName) formData.append('location_name', locationName);
   if (elevationM != null) formData.append('elevation_m', String(elevationM));
 
-  const res = await fetch(`${API_BASE}/api/predict/image`, {
+  const res = await apiFetch(`${API_BASE}/api/predict/image`, {
     method: 'POST',
     body: formData,
   });
@@ -53,7 +67,7 @@ export async function predictAudio({ file, latitude, longitude, locationName, el
   if (locationName) formData.append('location_name', locationName);
   if (elevationM != null) formData.append('elevation_m', String(elevationM));
 
-  const res = await fetch(`${API_BASE}/api/predict/audio`, {
+  const res = await apiFetch(`${API_BASE}/api/predict/audio`, {
     method: 'POST',
     body: formData,
   });
@@ -68,7 +82,7 @@ export async function fetchClusters({ eps = 0.35, minSamples = 2 } = {}) {
     eps: String(eps),
     min_samples: String(minSamples),
   });
-  const res = await fetch(`${API_BASE}/api/clusters?${params.toString()}`);
+  const res = await apiFetch(`${API_BASE}/api/clusters?${params.toString()}`);
   return handleResponse(res);
 }
 
@@ -76,7 +90,7 @@ export async function fetchClusters({ eps = 0.35, minSamples = 2 } = {}) {
  * 4. POST /api/chat
  */
 export async function sendChatMessage({ question, sighting, history }) {
-  const res = await fetch(`${API_BASE}/api/chat`, {
+  const res = await apiFetch(`${API_BASE}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ question, sighting, history }),
@@ -88,7 +102,7 @@ export async function sendChatMessage({ question, sighting, history }) {
  * 5. GET /api/history
  */
 export async function fetchHistory() {
-  const res = await fetch(`${API_BASE}/api/history`);
+  const res = await apiFetch(`${API_BASE}/api/history`);
   return handleResponse(res);
 }
 
@@ -96,7 +110,7 @@ export async function fetchHistory() {
  * Helper: POST /api/report (persists "New Species Found" report to SQLite)
  */
 export async function submitSpeciesReport({ scanId, clusterId, title, summary, assignedTo }) {
-  const res = await fetch(`${API_BASE}/api/report`, {
+  const res = await apiFetch(`${API_BASE}/api/report`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -111,7 +125,7 @@ export async function submitSpeciesReport({ scanId, clusterId, title, summary, a
 }
 
 export async function fetchHealth() {
-  const res = await fetch(`${API_BASE}/api/health`);
+  const res = await apiFetch(`${API_BASE}/api/health`);
   return handleResponse(res);
 }
 
@@ -119,7 +133,7 @@ export async function fetchHealth() {
  * Auth: POST /api/auth/register
  */
 export async function registerUser({ fullName, email, password }) {
-  const res = await fetch(`${API_BASE}/api/auth/register`, {
+  const res = await apiFetch(`${API_BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -135,7 +149,7 @@ export async function registerUser({ fullName, email, password }) {
  * Auth: POST /api/auth/login
  */
 export async function loginUser({ email, password }) {
-  const res = await fetch(`${API_BASE}/api/auth/login`, {
+  const res = await apiFetch(`${API_BASE}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

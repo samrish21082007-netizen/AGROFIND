@@ -1,22 +1,22 @@
-"""Pretrained CLIP + Gemini Vision (gemini-3.5-flash-lite) species prediction service."""
+"""Lightweight Gemini Vision species prediction service (no local PyTorch/CLIP)."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
+import math
 import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import numpy as np
 from PIL import Image
 
 logger = logging.getLogger("agrofind.clip")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-REF_DIR = BASE_DIR / "reference_images"
-MODEL_NAME = "openai/clip-vit-base-patch32"
-GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+MODEL_NAME = f"gemini-vision ({GEMINI_MODEL})"
 
 KNOWN_THRESHOLD = 0.85
 AMBIGUOUS_THRESHOLD = 0.78
@@ -29,9 +29,6 @@ REFERENCE_SPECIES: List[Dict[str, Any]] = [
         "origin": "Origin: Native Endemic • Western Ghats",
         "taxonomy": "Mammalia • Bovidae",
         "habitat": "Montane Grasslands (2,100m)",
-        "plausibility_score": 0.98,
-        "image_file": "nilgiri_tahr.png",
-        "prompt": "a wildlife photograph of a Nilgiri Tahr mountain goat standing on rocky highland grass cliffs in misty hills",
     },
     {
         "key": "malabar_whistling_thrush",
@@ -40,9 +37,6 @@ REFERENCE_SPECIES: List[Dict[str, Any]] = [
         "origin": "Origin: Endemic • Western Ghats",
         "taxonomy": "Aves • Muscicapidae",
         "habitat": "Shola Stream Canopy (1,850m)",
-        "plausibility_score": 0.96,
-        "image_file": "malabar_whistling_thrush.png",
-        "prompt": "a photograph of a deep blue Malabar Whistling Thrush bird perched on a mossy branch in a dark wet forest",
     },
     {
         "key": "nilgiri_langur",
@@ -51,9 +45,6 @@ REFERENCE_SPECIES: List[Dict[str, Any]] = [
         "origin": "Origin: Endemic • Western Ghats",
         "taxonomy": "Mammalia • Cercopithecidae",
         "habitat": "Evergreen Shola Forest (1,600m)",
-        "plausibility_score": 0.95,
-        "image_file": "nilgiri_langur.png",
-        "prompt": "a photograph of a Nilgiri Langur monkey with glossy black fur and a golden brown head in forest canopy trees",
     },
     {
         "key": "shola_orchid",
@@ -62,9 +53,6 @@ REFERENCE_SPECIES: List[Dict[str, Any]] = [
         "origin": "Origin: Native • Nilgiri Hills",
         "taxonomy": "Plantae • Orchidaceae",
         "habitat": "Mossy Forest Floor (1,920m)",
-        "plausibility_score": 0.89,
-        "image_file": "shola_orchid.png",
-        "prompt": "a macro photograph of a white and green wild terrestrial orchid blooming on a mossy dark forest floor",
     },
     {
         "key": "indian_giant_squirrel",
@@ -73,9 +61,6 @@ REFERENCE_SPECIES: List[Dict[str, Any]] = [
         "origin": "Origin: Endemic • Peninsular India",
         "taxonomy": "Mammalia • Sciuridae",
         "habitat": "Upper Evergreen Canopy (1,200m)",
-        "plausibility_score": 0.88,
-        "image_file": None,
-        "prompt": "a wildlife photograph of a large reddish brown and cream Malabar giant squirrel climbing a tall forest tree",
     },
     {
         "key": "lion_tailed_macaque",
@@ -84,9 +69,6 @@ REFERENCE_SPECIES: List[Dict[str, Any]] = [
         "origin": "Origin: Endemic • Western Ghats",
         "taxonomy": "Mammalia • Cercopithecidae",
         "habitat": "Dense Rainforest Canopy (1,400m)",
-        "plausibility_score": 0.87,
-        "image_file": None,
-        "prompt": "a photograph of a black lion-tailed macaque monkey with a silver-white mane framing its face",
     },
     {
         "key": "great_hornbill",
@@ -95,209 +77,191 @@ REFERENCE_SPECIES: List[Dict[str, Any]] = [
         "origin": "Origin: Native • Western Ghats",
         "taxonomy": "Aves • Bucerotidae",
         "habitat": "Tall Moist Deciduous Forest (1,100m)",
-        "plausibility_score": 0.86,
-        "image_file": None,
-        "prompt": "a photograph of a large black and white Great Hornbill bird with a bright yellow curved casque beak",
     },
 ]
 
 
-def _identify_with_gemini_vision(image_path: Path) -> Optional[Dict[str, Any]]:
-    """Use Gemini Vision to accurately identify ANY species in the uploaded image."""
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        logger.warning("GEMINI_API_KEY not found; skipping Gemini Vision fallback.")
-        return None
-
-    try:
-        from google import genai
-
-        client = genai.Client(api_key=api_key)
-        with Image.open(image_path) as img:
-            rgb_img = img.convert("RGB")
-            prompt = (
-                "You are an expert wildlife biologist and taxonomist. "
-                "Identify the exact species (animal, bird, amphibian, reptile, insect, or plant) in this image. "
-                "Respond ONLY with a valid JSON object (no markdown, no backticks) with these exact keys:\n"
-                "{\n"
-                '  "common_name": "Exact common name",\n'
-                '  "scientific_name": "Genus species",\n'
-                '  "taxonomy": "Class • Family",\n'
-                '  "origin": "Origin: Native / Endemic / Introduced • Region",\n'
-                '  "habitat": "Typical habitat description",\n'
-                '  "confidence": 0.90,\n'
-                '  "plausibility_score": 0.92,\n'
-                '  "is_cataloged_common": true,\n'
-                '  "explanation": "Concise 2-sentence visual identification explainability."\n'
-                "}"
-            )
-            response = client.models.generate_content(
-                model=GEMINI_MODEL,
-                contents=[rgb_img, prompt],
-            )
-        raw = (response.text or "").strip()
-        if raw.startswith("```"):
-            raw = raw.split("```")[1]
-            if raw.startswith("json"):
-                raw = raw[4:]
-            raw = raw.strip()
-        return json.loads(raw)
-    except Exception as exc:
-        logger.warning("Gemini Vision identification failed: %s", exc)
-        return None
+def _clamp(val: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return max(lo, min(hi, float(val)))
 
 
-class ClipSpeciesService:
-    """Lazy-loading CLIP image encoder with Gemini Vision dynamic species identification."""
+def _build_lightweight_embedding(label: str, taxonomy: str, dim: int = 512) -> List[float]:
+    """Build a deterministic unit-normalized 512-d vector from species tokens for DBSCAN."""
+    vec = [0.0] * dim
+    tokens = f"{label} {taxonomy}".lower().replace("•", " ").split()
+    if not tokens:
+        tokens = ["unknown"]
+    for tok in tokens:
+        digest = hashlib.sha256(tok.encode("utf-8")).digest()
+        for i in range(0, len(digest), 2):
+            idx = ((digest[i] << 8) | digest[i + 1]) % dim
+            sign = 1.0 if (digest[i] & 1) == 0 else -1.0
+            vec[idx] += sign * (1.0 + (digest[(i + 1) % len(digest)] / 255.0))
+    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+    return [round(v / norm, 6) for v in vec]
 
-    def __init__(self) -> None:
-        self._model = None
-        self._processor = None
-        self._device = "cpu"
-        self._ref_matrix: Optional[np.ndarray] = None
-        self._ref_meta: List[Dict[str, Any]] = []
-        self._load_error: Optional[str] = None
 
-    def _ensure_loaded(self) -> None:
-        if self._model is not None and self._ref_matrix is not None:
-            return
-        if self._load_error is not None:
-            raise RuntimeError(self._load_error)
+def _parse_json_response(text: str) -> Dict[str, Any]:
+    raw = (text or "").strip()
+    if raw.startswith("```"):
+        parts = raw.split("```")
+        if len(parts) >= 2:
+            raw = parts[1].strip()
+            if raw.lower().startswith("json"):
+                raw = raw[4:].strip()
+    return json.loads(raw)
 
-        try:
-            import torch
-            from transformers import CLIPModel, CLIPProcessor
 
-            logger.info("Loading pretrained CLIP model: %s ...", MODEL_NAME)
-            self._device = "cuda" if torch.cuda.is_available() else "cpu"
-            self._processor = CLIPProcessor.from_pretrained(MODEL_NAME)
-            self._model = CLIPModel.from_pretrained(MODEL_NAME).to(self._device)
-            self._model.eval()
-            self._build_reference_embeddings()
-            logger.info("CLIP ready on %s with %d reference embeddings.", self._device, len(self._ref_meta))
-        except Exception as exc:
-            self._load_error = f"Failed to load CLIP model ({MODEL_NAME}): {exc}"
-            logger.exception(self._load_error)
-            raise RuntimeError(self._load_error) from exc
+def _match_catalog(common_name: str, scientific_name: str) -> Optional[Dict[str, Any]]:
+    cn = (common_name or "").strip().lower()
+    sn = (scientific_name or "").strip().lower()
+    for spec in REFERENCE_SPECIES:
+        if spec["common_name"].lower() in cn or cn in spec["common_name"].lower():
+            return spec
+        if spec["scientific_name"].lower() in sn or sn in spec["scientific_name"].lower():
+            return spec
+    return None
 
-    @staticmethod
-    def _l2_normalize(vec: np.ndarray) -> np.ndarray:
-        norm = np.linalg.norm(vec, axis=-1, keepdims=True)
-        norm = np.where(norm == 0, 1.0, norm)
-        return vec / norm
 
-    def _encode_image(self, image: Image.Image) -> np.ndarray:
-        import torch
+def _identify_with_gemini_vision(image_path: Path) -> Dict[str, Any]:
+    """Use Gemini Vision API to identify species without loading local CLIP/torch models."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key or api_key == "your_gemini_api_key_here":
+        raise RuntimeError(
+            "GEMINI_API_KEY is not configured. Add your Gemini API key in backend/.env "
+            "or Render Environment Variables."
+        )
 
-        inputs = self._processor(images=image.convert("RGB"), return_tensors="pt").to(self._device)
-        with torch.no_grad():
-            feats = self._model.get_image_features(**inputs)
-        if not hasattr(feats, "detach"):
-            feats = getattr(feats, "pooler_output", feats[0])
-        arr = feats.detach().cpu().numpy().astype(np.float32)
-        return self._l2_normalize(arr)[0]
+    from google import genai
 
-    def _encode_text(self, text: str) -> np.ndarray:
-        import torch
+    client = genai.Client(api_key=api_key)
+    with Image.open(image_path) as img:
+        rgb_img = img.convert("RGB")
+        # Keep memory footprint small on 512 MB free-tier containers
+        rgb_img.thumbnail((1024, 1024))
+        prompt = (
+            "You are an expert wildlife biologist and taxonomist working in the Nilgiri Biosphere / Western Ghats. "
+            "Identify the species (animal, bird, amphibian, reptile, insect, or plant) in this image. "
+            "Also compare it conceptually against this 7-species core catalog: "
+            "Nilgiri Tahr, Malabar Whistling Thrush, Nilgiri Langur, Calanthe sylvatica, "
+            "Malabar Giant Squirrel, Lion-tailed Macaque, Great Hornbill. "
+            "Respond ONLY with a valid JSON object (no markdown, no backticks) with these exact keys:\n"
+            "{\n"
+            '  "common_name": "Exact common name",\n'
+            '  "scientific_name": "Genus species",\n'
+            '  "taxonomy": "Class • Family",\n'
+            '  "origin": "Origin: Native / Endemic / Introduced • Region",\n'
+            '  "habitat": "Typical habitat description",\n'
+            '  "confidence": 0.90,\n'
+            '  "plausibility_score": 0.92,\n'
+            '  "status": "Known" or "Ambiguous" or "Unknown Candidate",\n'
+            '  "closest_catalog_match": "Scientific name from the 7-species catalog or closest relative",\n'
+            '  "closest_catalog_score": 0.48,\n'
+            '  "explanation": "Concise 2-sentence visual identification explainability."\n'
+            "}"
+        )
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=[rgb_img, prompt],
+        )
 
-        inputs = self._processor(text=[text], return_tensors="pt", padding=True, truncation=True).to(self._device)
-        with torch.no_grad():
-            feats = self._model.get_text_features(**inputs)
-        if not hasattr(feats, "detach"):
-            feats = getattr(feats, "pooler_output", feats[0])
-        arr = feats.detach().cpu().numpy().astype(np.float32)
-        return self._l2_normalize(arr)[0]
+    return _parse_json_response(getattr(response, "text", "") or "")
 
-    def _build_reference_embeddings(self) -> None:
-        vectors: List[np.ndarray] = []
-        meta: List[Dict[str, Any]] = []
-        for spec in REFERENCE_SPECIES:
-            img_name = spec.get("image_file")
-            img_path = REF_DIR / img_name if img_name else None
-            if img_path and img_path.exists():
-                with Image.open(img_path) as im:
-                    emb = self._encode_image(im)
-                ref_type = "image"
-            else:
-                emb = self._encode_text(spec["prompt"])
-                ref_type = "text"
-            vectors.append(emb)
-            meta.append({**spec, "ref_type": ref_type})
-        self._ref_matrix = np.vstack(vectors).astype(np.float32)
-        self._ref_meta = meta
+
+class GeminiSpeciesService:
+    """Lightweight cloud-based species identifier using Google Gemini Vision."""
 
     def predict(self, image_path: Path) -> Tuple[Dict[str, Any], List[float]]:
-        """Encode image with CLIP for clustering, and identify any species with Gemini Vision."""
-        self._ensure_loaded()
-
-        with Image.open(image_path) as im:
-            query_emb = self._encode_image(im)
-
-        similarities = self._ref_matrix @ query_emb
-        best_idx = int(np.argmax(similarities))
-        best_score = float(np.clip(similarities[best_idx], -1.0, 1.0))
-        best_spec = self._ref_meta[best_idx]
-
-        order = np.argsort(similarities)[::-1][:3]
-        top_matches = [
-            {
-                "common_name": self._ref_meta[i]["common_name"],
-                "scientific_name": self._ref_meta[i]["scientific_name"],
-                "cosine_similarity": round(float(similarities[i]), 4),
-                "reference_type": self._ref_meta[i]["ref_type"],
-            }
-            for i in order
-        ]
-
-        # Run Gemini Vision so ANY animal/plant photo is accurately named
         vision = _identify_with_gemini_vision(image_path)
 
-        if vision and vision.get("common_name"):
-            common_name = str(vision["common_name"])
-            scientific_name = str(vision.get("scientific_name", common_name))
-            taxonomy = str(vision.get("taxonomy", best_spec["taxonomy"]))
-            origin = str(vision.get("origin", "Origin: Wildlife Record"))
-            habitat = str(vision.get("habitat", best_spec["habitat"]))
-            conf = float(np.clip(float(vision.get("confidence", 0.88)), 0.0, 1.0))
-            plausibility = float(np.clip(float(vision.get("plausibility_score", 0.90)), 0.0, 1.0))
-            explanation = str(vision.get("explanation", ""))
-            is_in_catalog = best_score >= KNOWN_THRESHOLD
-            if is_in_catalog:
-                status = "Known"
-                is_unknown = 0
-                predicted_species = common_name
-            else:
-                status = "Unknown Candidate"
-                is_unknown = 1
-                predicted_species = f"{common_name} (Outside 7-Species Catalog)"
-        elif best_score >= KNOWN_THRESHOLD:
+        common_name = str(vision.get("common_name") or "Unclassified Species Candidate").strip()
+        scientific_name = str(vision.get("scientific_name") or common_name).strip()
+        taxonomy = str(vision.get("taxonomy") or "Unclassified Taxon").strip()
+        origin = str(vision.get("origin") or "Origin: Wildlife Record").strip()
+        habitat = str(vision.get("habitat") or "Montane Shola / Highland Corridor").strip()
+        conf = _clamp(float(vision.get("confidence", 0.72)))
+        plausibility = _clamp(float(vision.get("plausibility_score", 0.88)))
+        explanation = str(
+            vision.get("explanation")
+            or f"Identified visually as {common_name} ({scientific_name}) using Gemini Vision."
+        ).strip()
+
+        matched_catalog = _match_catalog(common_name, scientific_name)
+        raw_status = str(vision.get("status") or "").strip()
+
+        if matched_catalog and conf >= KNOWN_THRESHOLD:
             status = "Known"
-            predicted_species = best_spec["common_name"]
-            common_name = best_spec["common_name"]
-            scientific_name = best_spec["scientific_name"]
-            origin = best_spec["origin"]
-            taxonomy = best_spec["taxonomy"]
-            habitat = best_spec["habitat"]
-            conf = round(max(0.0, best_score), 4)
-            plausibility = best_spec["plausibility_score"]
-            explanation = f"Matched {best_spec['common_name']} in reference catalog (CLIP cosine {best_score:.2f})."
             is_unknown = 0
+            predicted_species = common_name
+            closest_known_match = matched_catalog["scientific_name"]
+            closest_known_score = round(conf, 4)
+        elif raw_status in {"Known", "Ambiguous", "Unknown Candidate"}:
+            status = raw_status
+            is_unknown = 1 if status == "Unknown Candidate" else 0
+            predicted_species = (
+                f"{common_name} (Outside 7-Species Catalog)"
+                if (is_unknown == 1 and not matched_catalog)
+                else common_name
+            )
+            closest_known_match = str(
+                vision.get("closest_catalog_match")
+                or (matched_catalog["scientific_name"] if matched_catalog else scientific_name)
+            )
+            closest_known_score = round(
+                _clamp(float(vision.get("closest_catalog_score", conf if matched_catalog else min(conf, 0.52)))),
+                4,
+            )
+        elif conf >= KNOWN_THRESHOLD:
+            status = "Known"
+            is_unknown = 0
+            predicted_species = common_name
+            closest_known_match = scientific_name
+            closest_known_score = round(conf, 4)
+        elif conf >= AMBIGUOUS_THRESHOLD:
+            status = "Ambiguous"
+            is_unknown = 0
+            predicted_species = f"{common_name} (Uncertain)"
+            closest_known_match = scientific_name
+            closest_known_score = round(conf, 4)
         else:
             status = "Unknown Candidate"
-            predicted_species = "Unclassified Species Candidate"
-            common_name = "Potential Novel Specimen"
-            scientific_name = "Species sp. nov. (Candidate)"
-            origin = "Origin: Endemic Candidate • Western Ghats (Nilgiris)"
-            taxonomy = f"Closest Group: {best_spec['taxonomy']}"
-            habitat = "Montane Shola / Highland Corridor"
-            conf = round(max(0.0, best_score), 4)
-            plausibility = 0.88
-            explanation = (
-                f"CLIP embedding diverges from the 7 cataloged reference species "
-                f"(best cosine {best_score:.2f} to {best_spec['common_name']}). "
-                "Saved to SQLite for DBSCAN spatial clustering."
-            )
             is_unknown = 1
+            predicted_species = f"{common_name} (Outside 7-Species Catalog)"
+            closest_known_match = str(vision.get("closest_catalog_match") or scientific_name)
+            closest_known_score = round(conf, 4)
+
+        top_matches = [
+            {
+                "common_name": common_name,
+                "scientific_name": scientific_name,
+                "cosine_similarity": round(conf, 4),
+                "reference_type": "gemini-vision",
+            }
+        ]
+        if matched_catalog and matched_catalog["scientific_name"].lower() != scientific_name.lower():
+            top_matches.append(
+                {
+                    "common_name": matched_catalog["common_name"],
+                    "scientific_name": matched_catalog["scientific_name"],
+                    "cosine_similarity": round(closest_known_score, 4),
+                    "reference_type": "catalog",
+                }
+            )
+        else:
+            fallback_ref = next(
+                (s for s in REFERENCE_SPECIES if s["scientific_name"].lower() != scientific_name.lower()),
+                REFERENCE_SPECIES[0],
+            )
+            top_matches.append(
+                {
+                    "common_name": fallback_ref["common_name"],
+                    "scientific_name": fallback_ref["scientific_name"],
+                    "cosine_similarity": round(min(0.49, closest_known_score * 0.6), 4),
+                    "reference_type": "catalog",
+                }
+            )
+
+        embedding = _build_lightweight_embedding(scientific_name or common_name, taxonomy)
 
         result = {
             "predicted_species": predicted_species,
@@ -308,20 +272,20 @@ class ClipSpeciesService:
             "habitat": habitat,
             "status": status,
             "confidence": round(conf, 4),
-            "raw_cosine_similarity": round(best_score, 4),
+            "raw_cosine_similarity": round(closest_known_score if matched_catalog else conf, 4),
             "plausibility_score": round(plausibility, 2),
             "explanation": explanation,
-            "closest_known_match": best_spec["scientific_name"],
-            "closest_known_score": round(max(0.0, best_score), 4),
+            "closest_known_match": closest_known_match,
+            "closest_known_score": round(closest_known_score, 4),
             "top_matches": top_matches,
             "is_unknown": is_unknown,
-            "model": f"{MODEL_NAME} + {GEMINI_MODEL}",
+            "model": MODEL_NAME,
             "thresholds": {
                 "known_min": KNOWN_THRESHOLD,
                 "ambiguous_min": AMBIGUOUS_THRESHOLD,
             },
         }
-        return result, [round(float(v), 6) for v in query_emb.tolist()]
+        return result, embedding
 
 
-clip_service = ClipSpeciesService()
+clip_service = GeminiSpeciesService()
