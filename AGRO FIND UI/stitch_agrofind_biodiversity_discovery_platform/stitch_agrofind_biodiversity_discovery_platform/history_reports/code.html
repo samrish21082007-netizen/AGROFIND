@@ -1,0 +1,444 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroFind — History &amp; Reports</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-emerald': '#10B981',
+        'forest-deep': '#059669',
+        'primary': '#10B981',
+        'on-primary': '#052016',
+        'primary-container': '#005236',
+        'on-primary-container': '#BEFFDB',
+        'secondary': '#84B69B',
+        'on-secondary': '#002113',
+        'surface': '#0B110E',
+        'on-surface': '#F4FFF6',
+        'surface-container-low': '#121A16',
+        'surface-container': '#16201B',
+        'surface-container-high': '#1D2A23',
+        'surface-container-highest': '#26362E',
+        'on-surface-variant': '#A5ADA7',
+        'outline': '#59605B',
+        'outline-variant': '#2B322D',
+        'success': '#10B981',
+        'on-success': '#052016',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#1F1400',
+        'warning-container': '#452B00',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#1F0505',
+        'danger-container': '#4C1010',
+        'on-danger-container': '#FECACA',
+        'mystery': '#A855F7',
+        'on-mystery': '#1A052B',
+        'mystery-container': '#3B155E',
+        'on-mystery-container': '#E9D5FF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html:not(.dark) body.bg-surface { background-color: #F8FAFC; color: #0F172A; }
+    html:not(.dark) .bg-surface { background-color: #F8FAFC; }
+    html:not(.dark) .bg-surface-container-low\/85 { background-color: rgba(255, 255, 255, 0.9); }
+    html:not(.dark) .bg-surface-container-low { background-color: #F1F5F9; }
+    html:not(.dark) .bg-surface-container-low\/70 { background-color: rgba(241, 245, 249, 0.85); }
+    html:not(.dark) .bg-surface-container-low\/95 { background-color: rgba(255, 255, 255, 0.95); }
+    html:not(.dark) .bg-surface-container { background-color: #FFFFFF; }
+    html:not(.dark) .bg-surface-container\/80 { background-color: rgba(255, 255, 255, 0.92); }
+    html:not(.dark) .bg-surface-container-high { background-color: #F1F5F9; }
+    html:not(.dark) .bg-surface-container-high\/85 { background-color: rgba(255, 255, 255, 0.92); }
+    html:not(.dark) .bg-surface-container-high\/90 { background-color: rgba(255, 255, 255, 0.95); }
+    html:not(.dark) .bg-surface-container-high\/95 { background-color: rgba(255, 255, 255, 0.97); }
+    html:not(.dark) .bg-surface-container-highest { background-color: #E2E8F0; }
+    html:not(.dark) .text-on-surface { color: #0F172A; }
+    html:not(.dark) .text-on-surface-variant { color: #475569; }
+    html:not(.dark) .border-outline-variant { border-color: #E2E8F0; }
+    html:not(.dark) .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #E2E8F0; }
+    html:not(.dark) .text-primary { color: #059669; }
+    html:not(.dark) .bg-primary-container { background-color: #D1FAE5; }
+    html:not(.dark) .text-on-primary-container { color: #065F46; }
+    html:not(.dark) .bg-success-container { background-color: #DCFCE7; }
+    html:not(.dark) .text-on-success-container { color: #065F46; }
+    html:not(.dark) .bg-warning-container { background-color: #FEF3C7; }
+    html:not(.dark) .text-on-warning-container { color: #92400E; }
+    html:not(.dark) .bg-danger-container { background-color: #FEE2E2; }
+    html:not(.dark) .text-on-danger-container { color: #991B1B; }
+    html:not(.dark) .bg-mystery-container { background-color: #F3E8FF; }
+    html:not(.dark) .text-on-mystery-container { color: #6B21A8; }
+    html:not(.dark) .bg-mystery-container\/35 { background-color: rgba(243, 232, 255, 0.55); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-30 bg-surface-container-low/85 backdrop-blur-md border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-page-margin h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-md">
+        <a href="../home-scan/HomeScan.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md shrink-0">
+          <svg viewBox="0 0 64 64" class="w-9 h-9 rounded-lg shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="af-leaf-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#34D399"></stop>
+                <stop offset="50%" stop-color="#10B981"></stop>
+                <stop offset="100%" stop-color="#059669"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M13 17C19.5 10.5 29.5 8 38.5 10.5C45 12.3 50 16.5 53 21.5" stroke="url(#af-leaf-grad)" stroke-width="2.4" stroke-linecap="round"></path>
+            <path d="M11 43C15.5 50.5 24 55.5 33.5 55.5C39.5 55.5 45 53.5 49 50" stroke="url(#af-leaf-grad)" stroke-width="2.4" stroke-linecap="round"></path>
+            <path d="M10 44L21.5 19L33 44H27.5L21.5 30.5L15.5 44H10Z" fill="url(#af-leaf-grad)"></path>
+            <path d="M35 20H53L50.5 24.5H40.5V30.5H49L47 35H40.5V44H35V20Z" fill="url(#af-leaf-grad)"></path>
+            <path d="M26 44C26 34.5 32.5 26.5 43.5 25.5C42.5 35.5 35.5 42.5 26 44Z" fill="#34D399" stroke="#0B110E" stroke-width="1.2"></path>
+            <path d="M27.5 42.5C31.5 36.5 36 31.5 41.5 27.5" stroke="#052016" stroke-width="1.4" stroke-linecap="round"></path>
+          </svg>
+          <div class="flex flex-col leading-tight">
+            <span class="text-title-lg font-bold text-on-surface" style="font-family: &#39;Plus Jakarta Sans&#39;, sans-serif;" data-design-text-token="title-lg">AgroFind</span>
+            <span class="hidden sm:block font-label text-label-sm text-primary" data-design-text-token="label-sm">Beyond the Canopy</span>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">
+          <nav aria-label="Primary navigation" class="shrink-0">
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+              <div role="tablist" aria-label="Primary navigation" class="inline-flex items-center gap-0.5 sm:gap-1 p-1 rounded-full bg-surface-container border border-outline-variant">
+                <a role="tab" aria-selected="false" href="../home-scan/HomeScan.html" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm sm:text-label-lg transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Scan</span>
+                </a>
+                <a role="tab" aria-selected="false" href="../unknown-clusters-map/UnknownClustersMap.html" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm sm:text-label-lg transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Clusters</span>
+                </a>
+                <a role="tab" aria-selected="true" href="../history-reports/HistoryReports.html" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm sm:text-label-lg transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">History</span>
+                </a>
+              </div>
+            </div>
+          </nav>
+
+          <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle light and dark theme" class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
+            <span id="theme-icon-sun" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+            <span id="theme-icon-moon" class="material-symbols-outlined text-[18px] hidden" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md sm:px-page-margin py-gutter-lg flex flex-col gap-section">
+      <!-- Past Scanned Species Section -->
+      <section aria-labelledby="history-heading" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="history-heading" class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+              Scan History
+            </h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Complete log of field captures, acoustic spectrograms, and AI confidence classifications.
+            </p>
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-surface-container border border-outline-variant">
+              <button type="button" onclick="filterRows(&#39;all&#39;, this)" class="filter-pill px-3 py-1 rounded-md bg-primary text-on-primary font-label text-label-sm">All</button>
+              <button type="button" onclick="filterRows(&#39;Image&#39;, this)" class="filter-pill px-3 py-1 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-sm">Image</button>
+              <button type="button" onclick="filterRows(&#39;Audio&#39;, this)" class="filter-pill px-3 py-1 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-sm">Audio</button>
+              <button type="button" onclick="filterRows(&#39;Unknown&#39;, this)" class="filter-pill px-3 py-1 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-sm">Unknown</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Table -->
+        <div class="w-full overflow-x-auto">
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-high border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-3.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Specimen</th>
+                  <th scope="col" class="px-gutter-md py-3.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Date</th>
+                  <th scope="col" class="px-gutter-md py-3.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Location</th>
+                  <th scope="col" class="px-gutter-md py-3.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Modality</th>
+                  <th scope="col" class="px-gutter-md py-3.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Status</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body" class="divide-y divide-outline-variant">
+                <tr data-modality="Image" data-status="Unknown" class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5">
+                    <a href="../result-explainability/ResultExplainability.html" class="flex items-center gap-gutter-md group">
+                      <img src="images/image_1.png" alt="Raorchestes candidate" class="w-11 h-11 rounded-md object-cover border border-outline-variant shrink-0">
+                      <div class="flex flex-col">
+                        <span class="font-body text-title-md text-on-surface group-hover:text-primary transition-colors" data-design-text-token="title-md">Raorchestes sp. nov.</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Cluster #3 • 38% conf</span>
+                      </div>
+                    </a>
+                  </td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-12-23</td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">Doddabetta Peak</td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface">
+                      <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">image</span>
+                      <span>Image</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mystery-container text-on-mystery-container border border-mystery/40 font-label text-label-sm">Unknown Species Candidate</span>
+                  </td>
+                </tr>
+
+                <tr data-modality="Audio" data-status="Known" class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5">
+                    <a href="../result-explainability/ResultExplainability.html" class="flex items-center gap-gutter-md group">
+                      <img src="images/image_2.png" alt="Malabar Whistling Thrush" class="w-11 h-11 rounded-md object-cover border border-outline-variant shrink-0">
+                      <div class="flex flex-col">
+                        <span class="font-body text-title-md text-on-surface group-hover:text-primary transition-colors" data-design-text-token="title-md">Malabar Whistling Thrush</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">94% conf</span>
+                      </div>
+                    </a>
+                  </td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-12-22</td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">Coonoor Shola</td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface">
+                      <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">graphic_eq</span>
+                      <span>Audio</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm">Known Species</span>
+                  </td>
+                </tr>
+
+                <tr data-modality="Image" data-status="Known" class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5">
+                    <a href="../result-explainability/ResultExplainability.html" class="flex items-center gap-gutter-md group">
+                      <img src="images/image_3.png" alt="Nilgiri Tahr" class="w-11 h-11 rounded-md object-cover border border-outline-variant shrink-0">
+                      <div class="flex flex-col">
+                        <span class="font-body text-title-md text-on-surface group-hover:text-primary transition-colors" data-design-text-token="title-md">Nilgiri Tahr</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">97% conf</span>
+                      </div>
+                    </a>
+                  </td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-12-21</td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">Mukurthi Ridge</td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface">
+                      <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">image</span>
+                      <span>Image</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container border border-success/30 font-label text-label-sm">Known Species</span>
+                  </td>
+                </tr>
+
+                <tr data-modality="Image" data-status="Ambiguous" class="hover:bg-surface-container-high/50 transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5">
+                    <a href="../result-explainability/ResultExplainability.html" class="flex items-center gap-gutter-md group">
+                      <img src="images/image_4.png" alt="Shola Orchid" class="w-11 h-11 rounded-md object-cover border border-outline-variant shrink-0">
+                      <div class="flex flex-col">
+                        <span class="font-body text-title-md text-on-surface group-hover:text-primary transition-colors" data-design-text-token="title-md">Calanthe sylvatica</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">61% conf</span>
+                      </div>
+                    </a>
+                  </td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-12-20</td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant">Pykara Trail</td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface">
+                      <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">image</span>
+                      <span>Image</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container border border-warning/30 font-label text-label-sm">Ambiguous / Low Confidence</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dedicated New Species Found Reports Section -->
+      <section aria-labelledby="reports-heading" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+          <h2 id="reports-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+            Submitted “New Species Found” Reports
+          </h2>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            Live verification updates from the Nilgiri Biodiversity &amp; Taxonomic Review Board.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Report 1 -->
+          <article class="h-full rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">#AF-2026-089</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-mystery-container text-on-mystery-container font-label text-label-sm">Under Taxonomic Review</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Cluster #3 Bush Frog</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Submitted with 3 dorsal frames and 4.2 kHz call recording from Doddabetta Peak.
+              </p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-mono text-mono-sm text-primary">
+              <span>Assigned: Dr. K. Menon</span>
+              <span>Updated 2h ago</span>
+            </div>
+          </article>
+
+          <!-- Report 2 -->
+          <article class="h-full rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">#AF-2026-074</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Field Team Dispatched</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Cluster #1 Nocturnal Call</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Four overlapping audio detections triggered an acoustic transect survey at Avalanche Reserve.
+              </p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-mono text-mono-sm text-primary">
+              <span>Survey Unit 04</span>
+              <span>Updated 1d ago</span>
+            </div>
+          </article>
+
+          <!-- Report 3 -->
+          <article class="h-full rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">#AF-2026-061</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Voucher Requested</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Cluster #2 Pykara Orchid</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Botanical herbarium requested close-up pollinia photography during next bloom window.
+              </p>
+            </div>
+            <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-mono text-mono-sm text-primary">
+              <span>BSI Southern Circle</span>
+              <span>Updated 3d ago</span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function filterRows(filter, btn) {
+      document.querySelectorAll('.filter-pill').forEach(p => {
+        p.classList.remove('bg-primary', 'text-on-primary');
+        p.classList.add('text-on-surface-variant');
+      });
+      btn.classList.add('bg-primary', 'text-on-primary');
+      btn.classList.remove('text-on-surface-variant');
+
+      document.querySelectorAll('#history-table-body tr').forEach(row => {
+        if (filter === 'all') {
+          row.classList.remove('hidden');
+        } else if (filter === 'Unknown') {
+          row.classList.toggle('hidden', row.dataset.status !== 'Unknown');
+        } else {
+          row.classList.toggle('hidden', row.dataset.modality !== filter);
+        }
+      });
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const sun = document.getElementById('theme-icon-sun');
+      const moon = document.getElementById('theme-icon-moon');
+      if (sun && moon) {
+        sun.classList.toggle('hidden', !isDark);
+        moon.classList.toggle('hidden', isDark);
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      applyTheme(isDark);
+      try { localStorage.setItem('agrofind-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    try {
+      const saved = localStorage.getItem('agrofind-theme');
+      if (saved === 'light') applyTheme(false);
+    } catch (e) {}
+  </script>
+
+
+</body></html>

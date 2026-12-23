@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroFind — Home &amp; Scan</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-emerald': '#10B981',
+        'forest-deep': '#059669',
+        'primary': '#10B981',
+        'on-primary': '#052016',
+        'primary-container': '#005236',
+        'on-primary-container': '#BEFFDB',
+        'secondary': '#84B69B',
+        'on-secondary': '#002113',
+        'surface': '#0B110E',
+        'on-surface': '#F4FFF6',
+        'surface-container-low': '#121A16',
+        'surface-container': '#16201B',
+        'surface-container-high': '#1D2A23',
+        'surface-container-highest': '#26362E',
+        'on-surface-variant': '#A5ADA7',
+        'outline': '#59605B',
+        'outline-variant': '#2B322D',
+        'success': '#10B981',
+        'on-success': '#052016',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#1F1400',
+        'warning-container': '#452B00',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#1F0505',
+        'danger-container': '#4C1010',
+        'on-danger-container': '#FECACA',
+        'mystery': '#A855F7',
+        'on-mystery': '#1A052B',
+        'mystery-container': '#3B155E',
+        'on-mystery-container': '#E9D5FF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    html:not(.dark) body.bg-surface { background-color: #F8FAFC; color: #0F172A; }
+    html:not(.dark) .bg-surface { background-color: #F8FAFC; }
+    html:not(.dark) .bg-surface-container-low\/85 { background-color: rgba(255, 255, 255, 0.9); }
+    html:not(.dark) .bg-surface-container-low { background-color: #F1F5F9; }
+    html:not(.dark) .bg-surface-container-low\/70 { background-color: rgba(241, 245, 249, 0.85); }
+    html:not(.dark) .bg-surface-container-low\/95 { background-color: rgba(255, 255, 255, 0.95); }
+    html:not(.dark) .bg-surface-container { background-color: #FFFFFF; }
+    html:not(.dark) .bg-surface-container\/80 { background-color: rgba(255, 255, 255, 0.92); }
+    html:not(.dark) .bg-surface-container-high { background-color: #F1F5F9; }
+    html:not(.dark) .bg-surface-container-high\/85 { background-color: rgba(255, 255, 255, 0.92); }
+    html:not(.dark) .bg-surface-container-high\/90 { background-color: rgba(255, 255, 255, 0.95); }
+    html:not(.dark) .bg-surface-container-high\/95 { background-color: rgba(255, 255, 255, 0.97); }
+    html:not(.dark) .bg-surface-container-highest { background-color: #E2E8F0; }
+    html:not(.dark) .text-on-surface { color: #0F172A; }
+    html:not(.dark) .text-on-surface-variant { color: #475569; }
+    html:not(.dark) .border-outline-variant { border-color: #E2E8F0; }
+    html:not(.dark) .divide-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: #E2E8F0; }
+    html:not(.dark) .text-primary { color: #059669; }
+    html:not(.dark) .bg-primary-container { background-color: #D1FAE5; }
+    html:not(.dark) .text-on-primary-container { color: #065F46; }
+    html:not(.dark) .bg-success-container { background-color: #DCFCE7; }
+    html:not(.dark) .text-on-success-container { color: #065F46; }
+    html:not(.dark) .bg-warning-container { background-color: #FEF3C7; }
+    html:not(.dark) .text-on-warning-container { color: #92400E; }
+    html:not(.dark) .bg-danger-container { background-color: #FEE2E2; }
+    html:not(.dark) .text-on-danger-container { color: #991B1B; }
+    html:not(.dark) .bg-mystery-container { background-color: #F3E8FF; }
+    html:not(.dark) .text-on-mystery-container { color: #6B21A8; }
+    html:not(.dark) .bg-mystery-container\/35 { background-color: rgba(243, 232, 255, 0.55); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-30 bg-surface-container-low/85 backdrop-blur-md border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-page-margin h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-md">
+        <a href="../home-scan/HomeScan.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md shrink-0">
+          <svg viewBox="0 0 64 64" class="w-9 h-9 rounded-lg shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="af-leaf-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#34D399"></stop>
+                <stop offset="50%" stop-color="#10B981"></stop>
+                <stop offset="100%" stop-color="#059669"></stop>
+              </linearGradient>
+            </defs>
+            <!-- Top & bottom circular arcs -->
+            <path d="M13 17C19.5 10.5 29.5 8 38.5 10.5C45 12.3 50 16.5 53 21.5" stroke="url(#af-leaf-grad)" stroke-width="2.4" stroke-linecap="round"></path>
+            <path d="M11 43C15.5 50.5 24 55.5 33.5 55.5C39.5 55.5 45 53.5 49 50" stroke="url(#af-leaf-grad)" stroke-width="2.4" stroke-linecap="round"></path>
+            <!-- A monogram -->
+            <path d="M10 44L21.5 19L33 44H27.5L21.5 30.5L15.5 44H10Z" fill="url(#af-leaf-grad)"></path>
+            <!-- F monogram -->
+            <path d="M35 20H53L50.5 24.5H40.5V30.5H49L47 35H40.5V44H35V20Z" fill="url(#af-leaf-grad)"></path>
+            <!-- Center leaf overlapping AF -->
+            <path d="M26 44C26 34.5 32.5 26.5 43.5 25.5C42.5 35.5 35.5 42.5 26 44Z" fill="#34D399" stroke="#0B110E" stroke-width="1.2"></path>
+            <path d="M27.5 42.5C31.5 36.5 36 31.5 41.5 27.5" stroke="#052016" stroke-width="1.4" stroke-linecap="round"></path>
+          </svg>
+          <div class="flex flex-col leading-tight">
+            <span class="text-title-lg font-bold text-on-surface" style="font-family: &#39;Plus Jakarta Sans&#39;, sans-serif;" data-design-text-token="title-lg">AgroFind</span>
+            <span class="hidden sm:block font-label text-label-sm text-primary" data-design-text-token="label-sm">Beyond the Canopy</span>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">
+          <nav aria-label="Primary navigation" class="shrink-0">
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+              <div role="tablist" aria-label="Primary navigation" class="inline-flex items-center gap-0.5 sm:gap-1 p-1 rounded-full bg-surface-container border border-outline-variant">
+                <a role="tab" aria-selected="true" href="../home-scan/HomeScan.html" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm sm:text-label-lg transition-colors duration-state-change">
+                  <span>Scan</span>
+                </a>
+                <a role="tab" aria-selected="false" href="../unknown-clusters-map/UnknownClustersMap.html" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm sm:text-label-lg transition-colors duration-state-change">
+                  <span>Clusters</span>
+                </a>
+                <a role="tab" aria-selected="false" href="../history-reports/HistoryReports.html" class="px-2 sm:px-4 py-1 sm:py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm sm:text-label-lg transition-colors duration-state-change">
+                  <span>History</span>
+                </a>
+              </div>
+            </div>
+          </nav>
+
+          <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle light and dark theme" class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
+            <span id="theme-icon-sun" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+            <span id="theme-icon-moon" class="material-symbols-outlined text-[18px] hidden" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md sm:px-page-margin py-gutter-xl flex flex-col gap-section">
+      <!-- Hero Upload & Scan Section -->
+      <section aria-labelledby="scan-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm self-start px-3 py-1 rounded-full bg-surface-container-high border border-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Mission 02 • Nilgiri Biosphere</span>
+          </div>
+          <h1 id="scan-heading" class="font-headline text-display-lg-mobile sm:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+            Discover &amp; verify wild biodiversity in seconds
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-lg">
+            Upload field photos, video clips, or nocturnal acoustic recordings. AgroFind cross-references regional taxonomy and flags potential unknown species candidates.
+          </p>
+
+          <!-- Location Toggle Card -->
+          <div class="rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">Allow Location</span>
+                <span id="gps-status-text" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">GPS Locked: 11.4102° N, 76.6950° E</span>
+              </div>
+            </div>
+            <button id="location-toggle" type="button" role="switch" aria-checked="true" aria-label="Allow Location" onclick="toggleLocation()" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border border-outline-variant bg-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span id="location-knob" class="pointer-events-none inline-block h-6 w-6 translate-x-5 rounded-full bg-on-primary shadow-sm transition-transform duration-state-change"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Upload Zone -->
+        <div class="lg:col-span-7 rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+          <!-- Modality Selector Tabs -->
+          <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+            <div role="tablist" aria-label="Upload modality" class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm p-1.5 rounded-lg bg-surface-container-low border border-outline-variant">
+              <button type="button" role="tab" aria-selected="true" onclick="selectModality(&#39;camera&#39;, this)" class="modality-tab inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+                <span data-design-text-token="label-lg">Camera</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" onclick="selectModality(&#39;image&#39;, this)" class="modality-tab inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">image</span>
+                <span data-design-text-token="label-lg">Image</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" onclick="selectModality(&#39;video&#39;, this)" class="modality-tab inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>
+                <span data-design-text-token="label-lg">Video</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" onclick="selectModality(&#39;audio&#39;, this)" class="modality-tab inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">graphic_eq</span>
+                <span data-design-text-token="label-lg">Audio</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropzone Area -->
+          <label for="media-file-input" class="group relative rounded-lg border-2 border-dashed border-outline-variant hover:border-primary bg-surface-container-low/70 p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md cursor-pointer transition-colors duration-state-change min-h-[240px]">
+            <input id="media-file-input" type="file" class="sr-only" accept="image/*,video/*,.wav,.mp3,audio/*" onchange="handleFileSelect(event)">
+            <div class="w-14 h-14 rounded-full bg-surface-container-high border border-outline-variant group-hover:border-primary text-primary flex items-center justify-center transition-colors duration-state-change">
+              <span id="dropzone-icon" class="material-symbols-outlined text-[28px]" aria-hidden="true">photo_camera</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p id="dropzone-title" class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">
+                Capture live specimen or drop image
+              </p>
+              <p id="dropzone-subtitle" class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                Supports JPG, PNG, MP4, and acoustic .WAV / .MP3 recordings up to 50 MB
+              </p>
+            </div>
+            <div id="selected-file-pill" class="hidden items-center gap-gutter-sm px-3 py-1.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+              <span id="selected-file-name">specimen_capture.jpg</span>
+            </div>
+          </label>
+
+          <!-- Primary Action Row -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-gutter-md">
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
+              Model: BioNet-WesternGhats v2.4
+            </span>
+            <a href="../result-explainability/ResultExplainability.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-forest-deep hover:text-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">biotech</span>
+              <span data-design-text-token="label-lg">Analyze Species</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interesting Species & Discoveries Feed -->
+      <section aria-labelledby="discoveries-heading" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="discoveries-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Interesting Species &amp; Discoveries
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Recent verified sightings and notable ecological observations across the Ooty highland corridor.
+            </p>
+          </div>
+          <a href="../history-reports/HistoryReports.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline self-start sm:self-auto">
+            <span data-design-text-token="label-lg">Browse all logs</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <!-- Card 1 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant overflow-hidden flex flex-col">
+            <div class="h-44 w-full bg-surface-container-high overflow-hidden">
+              <img src="images/image_1.png" alt="Nilgiri Tahr on highland grass" class="w-full h-full object-cover">
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-sm flex-1">
+              <header class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Nilgiri Tahr</h3>
+                <p class="font-body text-label-sm text-primary" data-design-text-token="label-sm">Montane Grasslands • 2,100m</p>
+              </header>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Endemic mountain ungulate adapted to steep rocky cliffs across Mukurthi National Park.
+              </p>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant overflow-hidden flex flex-col">
+            <div class="h-44 w-full bg-surface-container-high overflow-hidden">
+              <img src="images/image_2.png" alt="Malabar Whistling Thrush perched on mossy branch" class="w-full h-full object-cover">
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-sm flex-1">
+              <header class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Malabar Whistling Thrush</h3>
+                <p class="font-body text-label-sm text-primary" data-design-text-token="label-sm">Shola Stream Canopy • 1,850m</p>
+              </header>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Known for complex flute-like dawn vocalizations echoing along shaded mountain streams.
+              </p>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant overflow-hidden flex flex-col">
+            <div class="h-44 w-full bg-surface-container-high overflow-hidden">
+              <img src="images/image_3.png" alt="Nilgiri Langur in forest canopy" class="w-full h-full object-cover">
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-sm flex-1">
+              <header class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Nilgiri Langur</h3>
+                <p class="font-body text-label-sm text-primary" data-design-text-token="label-sm">Evergreen Shola Forest • 1,600m</p>
+              </header>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Folivorous primate distinguished by glossy black fur and a golden-ochre crown.
+              </p>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant overflow-hidden flex flex-col">
+            <div class="h-44 w-full bg-surface-container-high overflow-hidden">
+              <img src="images/image_4.png" alt="Wild terrestrial orchid on mossy forest floor" class="w-full h-full object-cover">
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-sm flex-1">
+              <header class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Shola Terrestrial Orchid</h3>
+                <p class="font-body text-label-sm text-primary" data-design-text-token="label-sm">Mossy Forest Floor • 1,920m</p>
+              </header>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Seasonal understory bloomer reliant on undisturbed mycorrhizal soil networks.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function toggleLocation() {
+      const btn = document.getElementById('location-toggle');
+      const knob = document.getElementById('location-knob');
+      const status = document.getElementById('gps-status-text');
+      const isChecked = btn.getAttribute('aria-checked') === 'true';
+      if (isChecked) {
+        btn.setAttribute('aria-checked', 'false');
+        btn.classList.remove('bg-primary');
+        btn.classList.add('bg-surface-container-highest');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0.5');
+        status.textContent = 'GPS Disabled • Manual region only';
+        status.classList.remove('text-primary');
+        status.classList.add('text-on-surface-variant');
+      } else {
+        btn.setAttribute('aria-checked', 'true');
+        btn.classList.add('bg-primary');
+        btn.classList.remove('bg-surface-container-highest');
+        knob.classList.add('translate-x-5');
+        knob.classList.remove('translate-x-0.5');
+        status.textContent = 'GPS Locked: 11.4102° N, 76.6950° E';
+        status.classList.add('text-primary');
+        status.classList.remove('text-on-surface-variant');
+      }
+    }
+
+    const modalityMeta = {
+      camera: { icon: 'photo_camera', title: 'Capture live specimen or drop image', sub: 'Uses device camera with real-time framing & EXIF GPS' },
+      image: { icon: 'image', title: 'Drop specimen photograph (.JPG, .PNG)', sub: 'High-resolution dorsal, leaf, or plumage shots recommended' },
+      video: { icon: 'videocam', title: 'Drop field video clip (.MP4, .MOV)', sub: 'Extracts keyframes for behavioral & gait classification' },
+      audio: { icon: 'graphic_eq', title: 'Drop acoustic recording (.WAV, .MP3)', sub: 'Generates spectrogram harmonics for bird & amphibian calls' }
+    };
+
+    function selectModality(mode, el) {
+      document.querySelectorAll('.modality-tab').forEach(tab => {
+        tab.setAttribute('aria-selected', 'false');
+        tab.classList.remove('bg-primary-container', 'text-on-primary-container');
+        tab.classList.add('text-on-surface-variant');
+      });
+      el.setAttribute('aria-selected', 'true');
+      el.classList.add('bg-primary-container', 'text-on-primary-container');
+      el.classList.remove('text-on-surface-variant');
+
+      document.getElementById('dropzone-icon').textContent = modalityMeta[mode].icon;
+      document.getElementById('dropzone-title').textContent = modalityMeta[mode].title;
+      document.getElementById('dropzone-subtitle').textContent = modalityMeta[mode].sub;
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const pill = document.getElementById('selected-file-pill');
+      document.getElementById('selected-file-name').textContent = file.name;
+      pill.classList.remove('hidden');
+      pill.classList.add('inline-flex');
+    }
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const sun = document.getElementById('theme-icon-sun');
+      const moon = document.getElementById('theme-icon-moon');
+      if (sun && moon) {
+        sun.classList.toggle('hidden', !isDark);
+        moon.classList.toggle('hidden', isDark);
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = !document.documentElement.classList.contains('dark');
+      applyTheme(isDark);
+      try { localStorage.setItem('agrofind-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    try {
+      const saved = localStorage.getItem('agrofind-theme');
+      if (saved === 'light') applyTheme(false);
+    } catch (e) {}
+  </script>
+
+
+</body></html>

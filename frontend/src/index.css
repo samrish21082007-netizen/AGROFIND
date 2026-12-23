@@ -1,0 +1,206 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+/* Exact Stitch Light-Mode Overrides */
+html:not(.dark) body.bg-surface {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+html:not(.dark) .bg-surface {
+  background-color: #f8fafc;
+}
+html:not(.dark) .bg-surface-container-low\/85 {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+html:not(.dark) .bg-surface-container-low {
+  background-color: #f1f5f9;
+}
+html:not(.dark) .bg-surface-container-low\/70 {
+  background-color: rgba(241, 245, 249, 0.85);
+}
+html:not(.dark) .bg-surface-container-low\/95 {
+  background-color: rgba(255, 255, 255, 0.95);
+}
+html:not(.dark) .bg-surface-container {
+  background-color: #ffffff;
+}
+html:not(.dark) .bg-surface-container\/80 {
+  background-color: rgba(255, 255, 255, 0.92);
+}
+html:not(.dark) .bg-surface-container-high {
+  background-color: #f1f5f9;
+}
+html:not(.dark) .bg-surface-container-high\/85 {
+  background-color: rgba(255, 255, 255, 0.92);
+}
+html:not(.dark) .bg-surface-container-high\/90 {
+  background-color: rgba(255, 255, 255, 0.95);
+}
+html:not(.dark) .bg-surface-container-high\/95 {
+  background-color: rgba(255, 255, 255, 0.97);
+}
+html:not(.dark) .bg-surface-container-highest {
+  background-color: #e2e8f0;
+}
+html:not(.dark) .text-on-surface {
+  color: #0f172a;
+}
+html:not(.dark) .text-on-surface-variant {
+  color: #475569;
+}
+html:not(.dark) .border-outline-variant {
+  border-color: #e2e8f0;
+}
+html:not(.dark) .divide-outline-variant > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0;
+}
+html:not(.dark) .text-primary {
+  color: #059669;
+}
+html:not(.dark) .bg-primary-container {
+  background-color: #d1fae5;
+}
+html:not(.dark) .text-on-primary-container {
+  color: #065f46;
+}
+html:not(.dark) .bg-success-container {
+  background-color: #dcfce7;
+}
+html:not(.dark) .text-on-success-container {
+  color: #065f46;
+}
+html:not(.dark) .bg-warning-container {
+  background-color: #fef3c7;
+}
+html:not(.dark) .text-on-warning-container {
+  color: #92400e;
+}
+html:not(.dark) .bg-danger-container {
+  background-color: #fee2e2;
+}
+html:not(.dark) .text-on-danger-container {
+  color: #991b1b;
+}
+html:not(.dark) .bg-mystery-container {
+  background-color: #f3e8ff;
+}
+html:not(.dark) .text-on-mystery-container {
+  color: #6b21a8;
+}
+html:not(.dark) .bg-mystery-container\/35 {
+  background-color: rgba(243, 232, 255, 0.55);
+}
+
+/* Clean custom scrollbar inside AgroBot drawer */
+#agrobot-messages::-webkit-scrollbar {
+  width: 6px;
+}
+#agrobot-messages::-webkit-scrollbar-thumb {
+  background-color: rgba(16, 185, 129, 0.3);
+  border-radius: 9999px;
+}
+
+/* Harmonize links in Tailwind */
+a {
+  text-decoration: none;
+}
+
+/* Leaflet Dark-Mode Theme Integration for AgroFind */
+.agrofind-leaflet-map {
+  background-color: #0b110e;
+  font-family: 'Commissioner', sans-serif;
+}
+
+html.dark .agrofind-leaflet-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(92%) saturate(75%);
+}
+
+html:not(.dark) .agrofind-leaflet-map .leaflet-tile-pane {
+  filter: none;
+}
+
+.agrofind-cluster-divicon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.agrofind-leaflet-map .leaflet-popup-content-wrapper {
+  background: rgba(29, 42, 35, 0.96);
+  color: #f4fff6;
+  border: 1px solid #2b322d;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+}
+
+.agrofind-leaflet-map .leaflet-popup-tip {
+  background: rgba(29, 42, 35, 0.96);
+  border: 1px solid #2b322d;
+}
+
+.agrofind-leaflet-map .leaflet-popup-content {
+  margin: 12px 14px;
+  line-height: 1.4;
+}
+
+.agrofind-leaflet-map .leaflet-popup-close-button {
+  color: #a5ada7 !important;
+  padding: 6px 8px 0 0 !important;
+}
+
+.agrofind-leaflet-map .leaflet-popup-close-button:hover {
+  color: #10b981 !important;
+}
+
+.agrofind-leaflet-map .leaflet-control-attribution {
+  background: rgba(11, 17, 14, 0.72) !important;
+  color: #a5ada7 !important;
+  font-size: 10px;
+  border-top-left-radius: 6px;
+  padding: 2px 6px;
+}
+
+.agrofind-leaflet-map .leaflet-control-attribution a {
+  color: #10b981 !important;
+}
+
+.agrofind-leaflet-map .leaflet-tooltip {
+  background: rgba(22, 32, 27, 0.94);
+  color: #f4fff6;
+  border: 1px solid #2b322d;
+  border-radius: 8px;
+  font-family: 'Red Hat Mono', monospace;
+  font-size: 11px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.agrofind-leaflet-map .leaflet-tooltip::before {
+  border-top-color: rgba(22, 32, 27, 0.94);
+}
+
+html:not(.dark) .agrofind-leaflet-map .leaflet-popup-content-wrapper,
+html:not(.dark) .agrofind-leaflet-map .leaflet-popup-tip {
+  background: rgba(255, 255, 255, 0.97);
+  color: #0f172a;
+  border-color: #e2e8f0;
+}
+
+html:not(.dark) .agrofind-leaflet-map .leaflet-popup-close-button {
+  color: #475569 !important;
+}
