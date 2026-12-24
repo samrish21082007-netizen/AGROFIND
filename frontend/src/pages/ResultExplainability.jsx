@@ -594,6 +594,28 @@ export default function ResultExplainability() {
               </div>
             )}
 
+            {/* Clickable AgroBot Prompt Banner */}
+            <button
+              type="button"
+              onClick={() => setBotOpen(true)}
+              className="group w-full text-left rounded-lg bg-primary/10 hover:bg-primary/15 border border-primary/30 hover:border-primary/60 px-gutter-md py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-gutter-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span
+                  className="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5"
+                  aria-hidden="true"
+                >
+                  auto_awesome
+                </span>
+                <p className="font-body text-label-sm leading-relaxed text-on-surface-variant group-hover:text-on-surface transition-colors text-pretty m-0">
+                  Need more details? This card shows only the essentials to keep it uncluttered. Tap AgroBot in the corner to know about diet, behavior, conservation status, and more about this species.
+                </p>
+              </div>
+              <span className="inline-flex items-center self-end sm:self-center font-label text-label-sm font-semibold text-primary whitespace-nowrap shrink-0 transition-transform duration-state-change group-hover:translate-x-0.5">
+                Ask →
+              </span>
+            </button>
+
             {/* Unknown Candidate Extra Section */}
             {outcomeKey === 'unknown' && (
               <div className="rounded-lg bg-mystery-container/35 border border-mystery/40 p-gutter-md flex flex-col gap-gutter-md">
