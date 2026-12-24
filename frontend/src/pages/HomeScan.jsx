@@ -66,6 +66,14 @@ const DISCOVERIES = [
   },
 ];
 
+const SCAN_STATUS_STEPS = [
+  'Uploading media & coordinates...',
+  'Waking up AI inference engine...',
+  'Analyzing visual & acoustic signals...',
+  'Checking Western Ghats ecological plausibility...',
+  'Almost there — preparing your field report...',
+];
+
 function formatCoord(lat, lon) {
   const latDir = lat >= 0 ? 'N' : 'S';
   const lonDir = lon >= 0 ? 'E' : 'W';
@@ -124,6 +132,8 @@ export default function HomeScan() {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [scanStepIndex, setScanStepIndex] = useState(0);
+  const [statusVisible, setStatusVisible] = useState(true);
 
   const [locationEnabled, setLocationEnabled] = useState(true);
   const [coords, setCoords] = useState({ lat: 11.4102, lon: 76.695, label: 'Nilgiri Biosphere' });
@@ -140,6 +150,32 @@ export default function HomeScan() {
       }
     };
   }, []);
+
+  // Rotate live status line every 4s with a smooth fade while scanning
+  useEffect(() => {
+    if (!analyzing) {
+      setScanStepIndex(0);
+      setStatusVisible(true);
+      return undefined;
+    }
+
+    setScanStepIndex(0);
+    setStatusVisible(true);
+    let swapTimeoutId;
+
+    const intervalId = setInterval(() => {
+      setStatusVisible(false);
+      swapTimeoutId = setTimeout(() => {
+        setScanStepIndex((prev) => (prev + 1) % SCAN_STATUS_STEPS.length);
+        setStatusVisible(true);
+      }, 260);
+    }, 4000);
+
+    return () => {
+      clearInterval(intervalId);
+      if (swapTimeoutId) clearTimeout(swapTimeoutId);
+    };
+  }, [analyzing]);
 
   const handleLocationToggle = () => {
     if (locationEnabled) {
@@ -233,6 +269,8 @@ export default function HomeScan() {
       return;
     }
 
+    setScanStepIndex(0);
+    setStatusVisible(true);
     setAnalyzing(true);
     try {
       const meta = locationEnabled
@@ -504,6 +542,68 @@ export default function HomeScan() {
           ))}
         </div>
       </section>
+
+      {/* Scanning / Loading Overlay */}
+      {analyzing && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-black/65 backdrop-blur-md"
+        >
+          <div className="w-full max-w-md rounded-xl bg-surface-container border border-primary/35 p-gutter-lg sm:p-gutter-xl shadow-2xl flex flex-col items-center text-center gap-gutter-md">
+            {/* Pulsing emerald radar icon */}
+            <div className="relative flex items-center justify-center w-20 h-20">
+              <span
+                className="absolute inset-0 rounded-full bg-primary/15 animate-ping"
+                aria-hidden="true"
+              />
+              <span
+                className="absolute inset-2 rounded-full border border-primary/35 bg-primary-container/60"
+                aria-hidden="true"
+              />
+              <span
+                className="relative material-symbols-outlined text-[32px] text-primary"
+                aria-hidden="true"
+              >
+                biotech
+              </span>
+            </div>
+
+            {/* Persistent reassuring header */}
+            <div className="flex flex-col gap-gutter-xs">
+              <h2 className="font-headline text-headline-md text-on-surface text-balance">
+                Scanning biodiversity signals...
+              </h2>
+              <p className="font-body text-body-md text-on-surface-variant text-pretty">
+                Deep analysis may take a while. Please hang tight and don&apos;t refresh the page.
+              </p>
+            </div>
+
+            {/* Subtle rotating live status line */}
+            <div className="w-full rounded-lg bg-surface-container-low border border-outline-variant px-gutter-md py-3 min-h-[48px] flex items-center justify-center">
+              <p
+                className={`m-0 font-mono text-mono-sm text-primary transition-all duration-300 ease-out ${
+                  statusVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
+                }`}
+              >
+                {SCAN_STATUS_STEPS[scanStepIndex]}
+              </p>
+            </div>
+
+            {/* Subtle step indicator dots */}
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              {SCAN_STATUS_STEPS.map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx === scanStepIndex ? 'w-6 bg-primary' : 'w-1.5 bg-outline-variant'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Live Camera Capture Modal */}
       <Modal
